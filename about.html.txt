@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>About – Barry's Boutique</title>
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+<header class="site-header">
+<a class="brand" href="index.html"><span class="logo"></span><span class="brand-text">Barry's Boutique</span></a>
+<nav class="nav">
+<a href="index.html">Home</a>
+<a href="designer.html">Designer</a>
+<a href="gallery.html">Gallery</a>
+<a href="about.html" class="active">About</a>
+<a href="contact.html">Contact</a>
+</nav>
+</header>
+
+
+<main class="container">
+<div class="split about">
+<div>
+<h1 class="page-title">Our Story</h1>
+<p>Barry's Boutique started with a simple idea: beautiful nails should be fun, personal, and easy. We handcraft press‑on looks that feel salon‑fresh—then give you the tools to make them uniquely yours.</p>
+<p>Whether you love clean French tips, glittery glam, or bold art, our designer lets you build the perfect set in minutes and export ready‑to‑share mockups for Canva.</p>
+<p class="muted">Made with love. Worn with confidence.</p>
+</div>
+<div class="about-art">
+<div class="sparkles" aria-hidden="true"></div>
+</div>
+</div>
+</main>
+
+
+<footer class="site-footer"><div class="container foot">© <span id="year"></span> Barry's Boutique</div></footer>
+<script src="script.js"></script>
+</body>
+</html>

@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Gallery – Barry's Boutique</title>
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+<header class="site-header">
+<a class="brand" href="index.html"><span class="logo"></span><span class="brand-text">Barry's Boutique</span></a>
+<nav class="nav">
+<a href="index.html">Home</a>
+<a href="designer.html">Designer</a>
+<a href="gallery.html" class="active">Gallery</a>
+<a href="about.html">About</a>
+<a href="contact.html">Contact</a>
+</nav>
+</header>
+
+
+<main class="container">
+<h1 class="page-title">Inspiration Gallery</h1>
+<p class="muted">Replace these placeholders with your photos. Click to view large.</p>
+<div class="grid gallery" id="gallery">
+<!-- 12 placeholders -->
+<a class="tile ph ph1" href="#" data-caption="Rose Quartz"></a>
+<a class="tile ph ph2" href="#" data-caption="Lilac Dreams"></a>
+<a class="tile ph ph3" href="#" data-caption="Midnight Glitter"></a>
+<a class="tile ph ph4" href="#" data-caption="French Tip"></a>
+<a class="tile ph ph5" href="#" data-caption="Cosmic Ombré"></a>
+<a class="tile ph ph6" href="#" data-caption="Mint Frost"></a>
+<a class="tile ph ph7" href="#" data-caption="Peach Pop"></a>
+<a class="tile ph ph8" href="#" data-caption="Gold Foil"></a>
+<a class="tile ph ph9" href="#" data-caption="Hologram Shine"></a>
+<a class="tile ph ph10" href="#" data-caption="Sunset Fade"></a>
+<a class="tile ph ph11" href="#" data-caption="Sapphire Sheen"></a>
+<a class="tile ph ph12" href="#" data-caption="Candy Swirl"></a>
+</div>
+<div id="lightbox" class="lightbox" hidden>
+<div class="lightbox-inner">
+<button class="btn ghost close" id="lbClose">✕</button>
+<div class="lb-img" id="lbImg"></div>
+<div class="lb-cap" id="lbCap"></div>
+</div>
+</div>
+</main>
+
+
+<footer class="site-footer"><div class="container foot">© <span id="year"></span> Barry's Boutique</div></footer>
+<script src="script.js"></script>
+</body>
+</html>

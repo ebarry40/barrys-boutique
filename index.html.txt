@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Barry's Boutique – Custom Press‑On Nails</title>
+<meta name="description" content="Design gorgeous custom press‑on nails. Pick colors per nail, overlay your own designs, and export mockups for Canva." />
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+<header class="site-header">
+<a class="brand" href="index.html">
+<span class="logo"></span>
+<span class="brand-text">Barry's Boutique</span>
+</a>
+<nav class="nav">
+<a href="index.html" class="active">Home</a>
+<a href="designer.html">Designer</a>
+<a href="gallery.html">Gallery</a>
+<a href="about.html">About</a>
+<a href="contact.html">Contact</a>
+</nav>
+</header>
+
+
+<main>
+<section class="hero">
+<div class="sparkles" aria-hidden="true"></div>
+<div class="hero-inner">
+<h1>Press‑on perfection, <span class="accent">your way</span>.</h1>
+<p>Create salon‑worthy sets in minutes. Choose colors per nail, drop in your own art, and export beautiful PNG mockups for Canva.</p>
+<div class="cta-row">
+<a class="btn primary" href="designer.html">Start Designing</a>
+<a class="btn ghost" href="gallery.html">See Inspiration</a>
+</div>
+</div>
+</section>
+
+
+<section class="section container">
+<h2 class="section-title">Featured Looks</h2>
+<div class="cards three">
+<a class="card look" href="designer.html?preset=french">
+<div class="look-thumb look-french"></div>
+<div class="look-info"><strong>Classic French</strong><span>Clean & timeless</span></div>
+</a>
+<a class="card look" href="designer.html?preset=glitter">
+<div class="look-thumb look-glitter"></div>
+<div class="look-info"><strong>Glitter Glam</strong><span>Full sparkle set</span></div>
+</a>
+<a class="card look" href="designer.html?preset=galaxy">
+<div class="look-thumb look-galaxy"></div>
+<div class="look-info"><strong>Cosmic Ombré</strong><span>Deep violet blend</span></div>
+</a>
+</div>
+</section>
+
+
+<section class="section container alt">
+<div class="split">
+<div>
+<h2 class="section-title">How it works</h2>
+<ol class="steps">
+<li><span class="num">1</span>Pick a base color for each nail.</li>
+<li><span class="num">2</span>Upload your art or pick a preset overlay.</li>
+<li><span class="num">3</span>Export PNG and upload to Canva.</li>
+</ol>
+<a class="btn" href="designer.html">Design my set</a>
+</div>
+<div class="mock"></div>
+</div>
+</section>
+</main>
+
+<footer class="site-footer">
+<div class="container foot">
+<div>© <span id="year"></span> Barry's Boutique</div>
+<div class="socials">
+<a href="#" aria-label="Instagram">Instagram</a>
+<a href="#" aria-label="TikTok">TikTok</a>
+<a href="contact.html">Contact</a>
+</div>
+</div>
+</footer>
+
+
+<script src="script.js"></script>
+</body>
+</html>

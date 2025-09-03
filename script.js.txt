@@ -1,0 +1,155 @@
+(function(){
+const $ = s => document.querySelector(s);
+const $$ = s => Array.from(document.querySelectorAll(s));
+const byId = id => document.getElementById(id);
+
+
+// Footer year
+const y = byId('year'); if(y) y.textContent = new Date().getFullYear();
+
+
+// Gallery lightbox (placeholder tiles expand)
+const gallery = byId('gallery');
+if(gallery){
+const lb = byId('lightbox'), lbImg = byId('lbImg'), lbCap = byId('lbCap'), close = byId('lbClose');
+gallery.addEventListener('click', e=>{
+const a = e.target.closest('.tile'); if(!a) return; e.preventDefault();
+lbImg.style.background = getComputedStyle(a).background; lbCap.textContent = a.dataset.caption || '';
+lb.hidden = false;
+});
+close?.addEventListener('click', ()=> lb.hidden = true);
+lb?.addEventListener('click', e=>{ if(e.target===lb) lb.hidden = true; });
+}
+
+
+// Contact form (front-end only)
+const form = byId('contactForm');
+if(form){
+form.addEventListener('submit', e=>{
+e.preventDefault();
+byId('formMsg').textContent = 'Thanks! Your message has been captured (demo form).';
+form.reset();
+});
+}
+
+
+// If not on designer page, done.
+if(document.body.dataset.page !== 'designer') return;
+
+
+// ---------------- Designer App -----------------
+const state = {
+nailShapes: [
+{ w:130,h:220,rx:60 },{ w:120,h:220,rx:58 },{ w:118,h:222,rx:56 },{ w:112,h:214,rx:54 },{ w:108,h:205,rx:52 },
+{ w:108,h:205,rx:52 },{ w:112,h:214,rx:54 },{ w:118,h:222,rx:56 },{ w:120,h:220,rx:58 },{ w:110,h:205,rx:50 },
+],
+nails: [],
+selected: 0,
+palette: ['#f3e7ea','#ffffff','#000000','#f7e7c7','#ffd1dc','#ffab76','#ff6aa2','#c667ff','#8f7aff','#6ad1ff','#35e0b9','#8ad4b8','#e1f0ff','#c0c6d1','#b89b7e','#8b5e3c'],
+designs: [] // {id, href}
+};
+
+
+function uuid(){ return 'id-'+Math.random().toString(36).slice(2,9); }
+function applyToTargets(cb){ const mode = byId('applyMode').value; if(mode==='all') state.nails.forEach(cb); else cb(state.nails[state.selected], state.selected); }
+function toHex(c){ const ctx=document.createElement('canvas').getContext('2d'); ctx.fillStyle=c; return ctx.fillStyle; }
+
+
+function buildStage(){
+const top = byId('rowTop'), bot = byId('rowBottom'); top.innerHTML=''; bot.innerHTML='';
+state.nails = state.nailShapes.map((s,i)=>({ index:i, color:'#f3e7ea', designHref:null, scale:1, opacity:1, clipId:uuid() }));
+state.nails.forEach((n,i)=>{
+const wrap = document.createElement('div'); wrap.className='nail-wrap';
+const {svg,rect,img} = makeSVG(state.nailShapes[i], i);
+n.svg=svg; n.rect=rect; n.img=img; wrap.appendChild(svg);
+const label=document.createElement('div'); label.className='nail-label'; label.textContent = `Nail ${i+1}`; wrap.appendChild(label);
+(i<5? top:bot).appendChild(wrap);
+});
+function addDesignThumb(href){ const id=uuid(); state.designs.push({id,href}); const grid=byId('designThumbs'); const item=document.createElement('div'); item.className='thumb'; item.innerHTML = `<img alt="design" src="${href}"><button class="rm" title="Remove">✕</button>`; item.querySelector('img').addEventListener('click', ()=> setDesign(href)); item.querySelector('.rm').addEventListener('click', ()=>{ grid.removeChild(item); const ix=state.designs.findIndex(d=>d.id===id); if(ix>-1) state.designs.splice(ix,1); }); grid.prepend(item); }
+function onUpload(files){ [...files].forEach(file=>{ const r=new FileReader(); r.onload=e=> addDesignThumb(e.target.result); r.readAsDataURL(file); }); }
+
+
+function randomHex(){ return '#'+Math.floor(Math.random()*0xffffff).toString(16).padStart(6,'0'); }
+function randomize(){ state.nails.forEach(n=>{ n.color=randomHex(); n.rect?.setAttribute('fill',n.color); }); }
+function resetAll(){ state.nails.forEach(n=>{ n.color='#f3e7ea'; n.designHref=null; n.scale=1; n.opacity=1; n.rect?.setAttribute('fill',n.color); updateImage(n); }); syncControls(); }
+
+
+function msg(sel, text, cls){ const el=$(sel); if(!el) return; el.textContent=text; el.className = (el.className.replace(/(success|danger)/g,'').trim()) + (cls? ' '+cls:''); setTimeout(()=>{ el.textContent=''; }, 2200); }
+function save(){ const data=state.nails.map(n=>({color:n.color, designHref:n.designHref, scale:n.scale, opacity:n.opacity})); localStorage.setItem('barrysboutique', JSON.stringify(data)); msg('#saveStateMsg','Saved ✓','success'); }
+function load(){ const raw=localStorage.getItem('barrysboutique'); if(!raw) return msg('#saveStateMsg','Nothing saved','danger'); try{ const data=JSON.parse(raw); data.forEach((d,i)=>{ const n=state.nails[i]; if(!n) return; n.color=d.color||n.color; n.designHref=d.designHref||null; n.scale=d.scale||1; n.opacity=d.opacity||1; n.rect?.setAttribute('fill',n.color); updateImage(n); }); syncControls(); msg('#saveStateMsg','Loaded ✓','success'); }catch{ msg('#saveStateMsg','Load failed','danger'); } }
+
+
+// Export PNG as a contact sheet
+function exportPNG(){
+const svgNS='http://www.w3.org/2000/svg'; const pad=40, spacing=30, cols=5; const thumbW=220, thumbH=380; const width=pad*2+cols*thumbW+(cols-1)*spacing; const rows=2; const height=pad*2+rows*thumbH+(rows-1)*spacing;
+const wrap=document.createElementNS(svgNS,'svg'); wrap.setAttribute('viewBox',`0 0 ${width} ${height}`); wrap.setAttribute('width',width); wrap.setAttribute('height',height);
+state.nails.forEach((n,i)=>{
+const col=i%cols, row=Math.floor(i/cols); const g=document.createElementNS(svgNS,'g'); const {w,h,rx}=state.nailShapes[i]; const scale=thumbH/h; const x=pad+col*(thumbW+spacing)+(thumbW-w*scale)/2; const y=pad+row*(thumbH+spacing)+(thumbH-h*scale)/2; g.setAttribute('transform',`translate(${x},${y}) scale(${scale})`);
+const rect=document.createElementNS(svgNS,'rect'); rect.setAttribute('x',0);rect.setAttribute('y',0);rect.setAttribute('width',w);rect.setAttribute('height',h);rect.setAttribute('rx',rx);rect.setAttribute('ry',rx);rect.setAttribute('fill',n.color); rect.setAttribute('stroke','rgba(255,255,255,.08)'); rect.setAttribute('stroke-width','4'); g.appendChild(rect);
+if(n.designHref){ const img=document.createElementNS(svgNS,'image'); img.setAttributeNS('http://www.w3.org/1999/xlink','href',n.designHref); img.setAttribute('x',0); img.setAttribute('y',0); img.setAttribute('width',w); img.setAttribute('height',h); img.setAttribute('preserveAspectRatio','xMidYMid slice'); img.setAttribute('opacity',n.opacity); const dx=(w-w*n.scale)/2, dy=(h-h*n.scale)/2; img.setAttribute('transform',`translate(${dx},${dy}) scale(${n.scale})`); g.appendChild(img); }
+wrap.appendChild(g);
+});
+
+
+const xml=new XMLSerializer().serializeToString(wrap); const svg64='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(xml); const img=new Image();
+img.onload=()=>{ const canvas=document.createElement('canvas'); canvas.width=width; canvas.height=height; const ctx=canvas.getContext('2d'); ctx.fillStyle='#101014'; ctx.fillRect(0,0,width,height); ctx.drawImage(img,0,0); const url=canvas.toDataURL('image/png'); const a=document.createElement('a'); a.href=url; a.download=`BarrysBoutique_Set_${new Date().toISOString().slice(0,10)}.png`; a.click(); };
+img.onerror=()=> alert('Export failed. Some browsers block local SVG to PNG. Try a different browser.');
+img.src=svg64;
+}
+
+
+// Presets
+const presets = {
+french(nails){
+nails.forEach(n=>{ n.designHref=null; n.scale=1; n.opacity=1; });
+// base nude
+const base='#f3e7ea'; state.nails.forEach(n=>{ n.color=base; n.rect?.setAttribute('fill',base); });
+// add white tips using simple overlay gradient (SVG data)
+const tipSVG = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><defs><linearGradient id='g' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='white'/><stop offset='0.45' stop-color='white'/><stop offset='0.55' stop-color='transparent'/></linearGradient></defs><rect width='100' height='100' fill='url(#g)'/></svg>`;
+const data = 'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(tipSVG);
+state.nails.forEach(n=>{ n.designHref=data; n.scale=1; n.opacity=1; updateImage(n); });
+},
+glitter(nails){
+const colors=['#ff6aa2','#ffd1dc','#ffffff','#c9bdff'];
+nails.forEach((n,i)=>{ const c=colors[i%colors.length]; n.color=c; n.rect?.setAttribute('fill',c); const glitterSVG = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><defs><filter id='f'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/><feColorMatrix type='saturate' values='0'/></filter></defs><g filter='url(#f)' opacity='0.4'><circle cx='20' cy='20' r='2' fill='white'/><circle cx='70' cy='30' r='1.6' fill='white'/><circle cx='40' cy='60' r='1.8' fill='white'/><circle cx='80' cy='80' r='1.2' fill='white'/></g></svg>`; n.designHref='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(glitterSVG); n.scale=1; n.opacity=0.9; updateImage(n); });
+},
+galaxy(nails){
+const cols=['#0b0b1a','#22194b','#0b0b1a','#22194b','#0b0b1a'];
+nails.forEach((n,i)=>{ const c=cols[i%cols.length]; n.color=c; n.rect?.setAttribute('fill',c); const galaxySVG = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><radialGradient id='r' cx='50%' cy='30%' r='60%'><stop offset='0%' stop-color='#8f7aff'/><stop offset='100%' stop-color='transparent'/></radialGradient><rect width='100' height='100' fill='url(#r)'/><g opacity='0.6'><circle cx='15' cy='25' r='1.2' fill='white'/><circle cx='60' cy='15' r='1' fill='white'/><circle cx='80' cy='50' r='1.4' fill='white'/></g></svg>`; n.designHref='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(galaxySVG); n.scale=1; n.opacity=1; updateImage(n); });
+},
+sunset(nails){
+const array = ['#ff9a9e','#fad0c4','#fbc2eb','#a18cd1','#fbc2eb'];
+nails.forEach((n,i)=>{ const c=array[i%array.length]; n.color=c; n.rect?.setAttribute('fill',c); const ombre = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><linearGradient id='g' x1='0' y1='0' x2='0' y2='1'><stop offset='0%' stop-color='rgba(0,0,0,0.05)'/><stop offset='100%' stop-color='transparent'/></linearGradient><rect width='100' height='100' fill='url(#g)'/></svg>`; n.designHref='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(ombre); n.scale=1; n.opacity=0.6; updateImage(n); });
+}
+};
+
+
+function applyPreset(name){ const p=presets[name]; if(!p) return; p(state.nails); syncControls(); }
+
+
+// Read preset from URL (?preset=)
+const params = new URLSearchParams(location.search); const presetName = params.get('preset'); if(presetName) setTimeout(()=> applyPreset(presetName), 50);
+
+
+// Init UI
+function init(){
+buildStage(); buildSwatches();
+const sel=byId('nailSelect'); sel.innerHTML = state.nails.map((_,i)=>`<option value="${i}">Nail ${i+1}</option>`).join(''); sel.addEventListener('change', e=> select(Number(e.target.value)));
+byId('colorInput').addEventListener('input', e=> applyColor(e.target.value));
+byId('btnClearColor').addEventListener('click', clearColor);
+byId('designUpload').addEventListener('change', e=> onUpload(e.target.files));
+byId('btnRemoveDesign').addEventListener('click', removeDesign);
+byId('designScale').addEventListener('input', e=>{ const v=Number(e.target.value)/100; applyToTargets(n=>{ n.scale=v; updateImage(n); }); });
+byId('designOpacity').addEventListener('input', e=>{ const v=Number(e.target.value)/100; applyToTargets(n=>{ n.opacity=v; updateImage(n); }); });
+byId('btnExport').addEventListener('click', exportPNG);
+byId('btnSave').addEventListener('click', save);
+byId('btnLoad').addEventListener('click', load);
+byId('btnReset').addEventListener('click', resetAll);
+byId('btnRandomize').addEventListener('click', randomize);
+$$('.chip').forEach(ch=> ch.addEventListener('click', ()=> applyPreset(ch.dataset.preset)));
+select(0);
+}
+
+
+init();
+})();

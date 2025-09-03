@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Designer – Barry's Boutique</title>
+<link rel="stylesheet" href="style.css" />
+</head>
+<body data-page="designer">
+<header class="site-header">
+<a class="brand" href="index.html"><span class="logo"></span><span class="brand-text">Barry's Boutique</span></a>
+<nav class="nav">
+<a href="index.html">Home</a>
+<a href="designer.html" class="active">Designer</a>
+<a href="gallery.html">Gallery</a>
+<a href="about.html">About</a>
+<a href="contact.html">Contact</a>
+</nav>
+</header>
+
+
+<main class="container designer">
+<section class="panel vibrant">
+<div class="panel-head">
+<div>
+<h2>Design Stage</h2>
+<p class="muted">Click a nail to select it. Use controls to change color or apply a design overlay.</p>
+</div>
+<div class="row gap">
+<button class="btn ghost" id="btnReset">Reset</button>
+<button class="btn ghost" id="btnRandomize">Randomize</button>
+<button class="btn primary" id="btnExport">Export PNG</button>
+</div>
+</div>
+<div class="stage-wrap">
+<div class="sparkles" aria-hidden="true"></div>
+<div class="hands">
+<div class="finger-row" id="rowTop"></div>
+<div class="finger-row" id="rowBottom"></div>
+</div>
+</div>
+</section>
+
+<aside class="panel controls">
+<div class="panel-head"><h3>Controls</h3><p class="muted">Work per nail or apply to all</p></div>
+<div class="panel-body">
+<div class="control-card">
+<div class="row space">
+<div class="row">
+<label for="nailSelect">Selected nail</label>
+<select id="nailSelect"></select>
+</div>
+<div class="row">
+<label for="applyMode">Apply to</label>
+<select id="applyMode"><option value="one">Selected only</option><option value="all">All nails</option></select>
+</div>
+</div>
+</div>
+
+
+<div class="control-card">
+<div class="row">
+<label for="colorInput">Base color</label>
+<input id="colorInput" type="color" value="#f3e7ea" />
+<button id="btnClearColor" class="btn ghost">Clear</button>
+</div>
+<div id="swatches" class="swatches"></div>
+</div>
+
+
+<div class="control-card">
+<div class="row">
+<label>Design overlay</label>
+<input id="designUpload" type="file" accept="image/*" multiple />
+<button id="btnRemoveDesign" class="btn ghost">Remove</button>
+</div>
+<div class="row">
+<label for="designScale">Scale</label>
+<input id="designScale" type="range" min="50" max="200" value="100" />
+<label for="designOpacity">Opacity</label>
+<input id="designOpacity" type="range" min="10" max="100" value="100" />
+</div>
+<p class="hint">Upload PNG/JPG art. Click a thumbnail to apply. Use <strong>Apply to</strong> for all nails.</p>
+<div id="designThumbs" class="thumbs"></div>
+</div>
+
+
+<div class="control-card">
+<div class="row wrap gap">
+<button id="btnSave" class="btn">Save design</button>
+<button id="btnLoad" class="btn ghost">Load saved</button>
+<span id="saveStateMsg" class="muted"></span>
+</div>
+<p class="hint">Saves locally in your browser. Export PNG to import into Canva as a static image.</p>
+</div>
+
+
+<div class="control-card">
+<h4>Quick Styles</h4>
+<div class="presets">
+<button class="chip" data-preset="french">French Tip</button>
+<button class="chip" data-preset="glitter">Glitter</button>
+<button class="chip" data-preset="galaxy">Galaxy</button>
+<button class="chip" data-preset="sunset">Sunset Ombré</button>
+</div>
+</div>
+</div>
+</aside>
+</main>
+
+
+<footer class="site-footer"><div class="container foot">© <span id="year"></span> Barry's Boutique</div></footer>
+<script src="script.js"></script>
+</body>
+</html>

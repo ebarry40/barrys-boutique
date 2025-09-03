@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Contact – Barry's Boutique</title>
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+<header class="site-header">
+<a class="brand" href="index.html"><span class="logo"></span><span class="brand-text">Barry's Boutique</span></a>
+<nav class="nav">
+<a href="index.html">Home</a>
+<a href="designer.html">Designer</a>
+<a href="gallery.html">Gallery</a>
+<a href="about.html">About</a>
+<a href="contact.html" class="active">Contact</a>
+</nav>
+</header>
+
+
+<main class="container">
+<h1 class="page-title">Say hello ✨</h1>
+<div class="split">
+<form class="card form" id="contactForm">
+<label>Name<input required type="text" name="name" placeholder="Your name"/></label>
+<label>Email<input required type="email" name="email" placeholder="you@example.com"/></label>
+<label>Message<textarea required name="message" rows="5" placeholder="How can we help?"></textarea></label>
+<button class="btn primary" type="submit">Send</button>
+<p class="muted" id="formMsg"></p>
+</form>
+<div>
+<div class="card">
+<h3>Follow us</h3>
+<p><a href="#">Instagram</a> · <a href="#">TikTok</a></p>
+<p class="muted">Business hours: Mon–Fri, 9–5</p>
+</div>
+</div>
+</div>
+</main>
+
+
+<footer class="site-footer"><div class="container foot">© <span id="year"></span> Barry's Boutique</div></footer>
+<script src="script.js"></script>
+</body>
+</html>
